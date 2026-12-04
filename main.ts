@@ -9,11 +9,11 @@ function project(a,c){
  function f(p,j){
   if(p>n)return 0;
   let q=p*(k+1)+j;if(m[q]>=0)return m[q];
-  if(j===k)return m[q]=u[n]===u[p]?1:0;
+  if(j===k)return m[q]=z[n]===z[p]?1:0;
   if(n-p<r[j])return m[q]=0;
   let e=p+c[j],v=0;
-  if(p<n&&a[p]!==2)v=f(p+1,j);
-  if(e<=n&&z[e]===z[p]&&(e===n||a[e]!==2))v|=f(e<n?e+1:e,j+1);
+  if(p<n&&a[p]!==1)v=f(p+1,j);
+  if(e<=n&&u[e]===u[p]&&(e===n||a[e]!==1))v|=f(e<n?e+1:e,j+1);
   return m[q]=v;
  }
  if(!f(0,0))return null;
@@ -21,9 +21,9 @@ function project(a,c){
  function walk(p,j){
   let q=p*(k+1)+j;if(seen[q])return;seen[q]=1;
   if(j===k){for(let x=p;x<n;x++)s[x]|=1;return;}
-  if(p<n&&a[p]!==2&&f(p+1,j)){s[p]|=1;walk(p+1,j);}
+  if(p<n&&a[p]!==1&&f(p+1,j)){s[p]|=1;walk(p+1,j);}
   let e=p+c[j],t=e<n?e+1:e;
-  if(e<=n&&z[e]===z[p]&&(e===n||a[e]!==2)&&f(t,j+1)){
+  if(e<=n&&u[e]===u[p]&&(e===n||a[e]!==1)&&f(t,j+1)){
    d[p]++;d[e]--;if(e<n)s[e]|=1;walk(t,j+1);
   }
  }
@@ -37,7 +37,7 @@ for(const id of readdirSync(I).sort()){
   for(let q=0;q<queue.length;q++){
    if(++work>120000)return null;
    let l=queue[q];dirty[l]=0;let ix=lines[l],s=project(ix.map(i=>g[i]),c[l]);if(!s)return null;
-   for(let j=0;j<ix.length;j++)if(!g[ix[j]]&&s[j]!==3){g[ix[j]]=s[j];for(let v of uses[ix[j]])if(v!==l&&!dirty[v]){dirty[v]=1;queue.push(v);}}
+   for(let j=0;j<ix.length;j++)if(!g[ix[j]]&&s[j]!==3){g[ix[j]]=s[j]===1?2:1;for(let v of uses[ix[j]])if(v!==l&&!dirty[v]){dirty[v]=1;queue.push(v);}}
   }
   let count=0,p=-1,score=-1;
   for(let i=0;i<g.length;i++)if(g[i])count++;
@@ -46,5 +46,5 @@ for(const id of readdirSync(I).sort()){
   for(let v of[2,1]){let b=g.slice();b[p]=v;let r=search(b,uses[p].slice());if(r)return r;if(work>120000)break;}return null;
  }
  let g=search(new Uint8Array(w*h),Array.from({length:w+h},(_,i)=>i))||best;
- mkdirSync(`${O}/${id}`,{recursive:true});writeFileSync(`${O}/${id}/solution.txt`,Array.from({length:h},(_,y)=>Array.from(g.slice(y*w,(y+1)*w),x=>x===2?'#':'.').join('')).join('\n')+'\n');
+ mkdirSync(`${O}/${id}`,{recursive:true});writeFileSync(`${O}/${id}/solution.txt`,Array.from({length:h},(_,y)=>Array.from(g.slice(y*w,(y+1)*w),x=>x===1?'#':'.').join('')).join('\n')+'\n');
 }
