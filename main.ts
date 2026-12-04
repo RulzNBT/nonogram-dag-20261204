@@ -2,12 +2,15 @@ import{readdirSync,readFileSync,mkdirSync,writeFileSync}from'node:fs';
 const I=process.env.MAKEFUN_INPUT_DIR||'/input',O=process.env.MAKEFUN_OUTPUT_DIR||'/output';
 // Suffix feasibility DAG; union every reachable accepting edge to project a line.
 function project(a,c){
- let n=a.length,k=c.length,z=new Int16Array(n+1),m=new Int8Array((n+1)*(k+1));m.fill(-1);
+ let n=a.length,k=c.length,z=new Int16Array(n+1),u=new Int16Array(n+1),r=new Int16Array(k+1),m=new Int8Array((n+1)*(k+1));m.fill(-1);
+ for(let j=k-1;j>=0;j--)r[j]=r[j+1]+c[j]+(j<k-1?1:0);
+ for(let i=0;i<n;i++)u[i+1]=u[i]+(a[i]===2);
  for(let i=0;i<n;i++)z[i+1]=z[i]+(a[i]===1);
  function f(p,j){
   if(p>n)return 0;
   let q=p*(k+1)+j;if(m[q]>=0)return m[q];
-  if(j===k)return m[q]=!a.slice(p).includes(2)?1:0;
+  if(j===k)return m[q]=u[n]===u[p]?1:0;
+  if(n-p<r[j])return m[q]=0;
   let e=p+c[j],v=0;
   if(p<n&&a[p]!==2)v=f(p+1,j);
   if(e<=n&&z[e]===z[p]&&(e===n||a[e]!==2))v|=f(e<n?e+1:e,j+1);
